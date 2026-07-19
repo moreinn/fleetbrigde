@@ -1,0 +1,485 @@
+{
+  "info": {
+    "_postman_id": "7f0d8d38-9f5b-4e58-8d64-fleetbridge-api",
+    "name": "FleetBridge Backend API",
+    "description": "Complete FleetBridge Backend API collection. Set BASE_URL to the API root including prefix, for example http://localhost:5000/api/v1. Login and Refresh Token requests automatically save ACCESS_TOKEN and REFRESH_TOKEN when the response contains data.accessToken and data.refreshToken.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{ACCESS_TOKEN}}",
+        "type": "string"
+      }
+    ]
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test('Response is JSON when body is present', function () {",
+          "  if (pm.response.text()) pm.response.to.be.json;",
+          "});"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "BASE_URL",
+      "value": "http://localhost:5000/api/v1"
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "value": ""
+    },
+    {
+      "key": "REFRESH_TOKEN",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Company",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Acme Logistics\",\n  \"email\": \"company@example.com\",\n  \"phone\": \"+15550001001\",\n  \"password\": \"Password123!\",\n  \"preferredLanguage\": \"en\",\n  \"role\": \"COMPANY\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/register",
+            "description": "Expected 201: { success: true, message: 'Registration successful', data: { accessToken, refreshToken, user } }"
+          }
+        },
+        {
+          "name": "Register Vendor",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Rapid Fleet Vendor\",\n  \"email\": \"vendor@example.com\",\n  \"phone\": \"+15550001002\",\n  \"password\": \"Password123!\",\n  \"preferredLanguage\": \"en\",\n  \"role\": \"VENDOR\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/register",
+            "description": "Expected 201: registration response with tokens and vendor user."
+          }
+        },
+        {
+          "name": "Register Driver",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jordan Driver\",\n  \"email\": \"driver@example.com\",\n  \"phone\": \"+15550001003\",\n  \"password\": \"Password123!\",\n  \"preferredLanguage\": \"en\",\n  \"role\": \"DRIVER\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/register",
+            "description": "Expected 201: registration response with tokens and driver user."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.accessToken) {",
+                  "  pm.environment.set('ACCESS_TOKEN', json.data.accessToken);",
+                  "  pm.collectionVariables.set('ACCESS_TOKEN', json.data.accessToken);",
+                  "}",
+                  "if (json.data && json.data.refreshToken) {",
+                  "  pm.environment.set('REFRESH_TOKEN', json.data.refreshToken);",
+                  "  pm.collectionVariables.set('REFRESH_TOKEN', json.data.refreshToken);",
+                  "}",
+                  "pm.test('Login successful', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"company@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/login",
+            "description": "Expected 200: { success: true, message: 'Login successful', data: { accessToken, refreshToken, user } }"
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.data && json.data.accessToken) {",
+                  "  pm.environment.set('ACCESS_TOKEN', json.data.accessToken);",
+                  "  pm.collectionVariables.set('ACCESS_TOKEN', json.data.accessToken);",
+                  "}",
+                  "if (json.data && json.data.refreshToken) {",
+                  "  pm.environment.set('REFRESH_TOKEN', json.data.refreshToken);",
+                  "  pm.collectionVariables.set('REFRESH_TOKEN', json.data.refreshToken);",
+                  "}",
+                  "pm.test('Token refreshed', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/refresh-token",
+            "description": "Expected 200: { success: true, message: 'Token refreshed', data: { accessToken, refreshToken, user } }"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{REFRESH_TOKEN}}\"\n}"
+            },
+            "url": "{{BASE_URL}}/auth/logout",
+            "description": "Expected 200: { success: true, message: 'Logout successful', data: null }"
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": "{{BASE_URL}}/auth/me",
+            "description": "Expected 200: current authenticated user DTO."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Company",
+      "item": [
+        {
+          "name": "Get Company Profile",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/companies/me", "description": "Expected 200: company profile for authenticated company user." }
+        },
+        {
+          "name": "Update Company Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"Acme Logistics Pvt Ltd\",\n  \"contactPerson\": \"Avery Stone\",\n  \"registrationNumber\": \"REG-ACME-001\",\n  \"taxId\": \"TAX-ACME-001\",\n  \"website\": \"https://acme.example.com\",\n  \"address\": \"100 Market Street\",\n  \"city\": \"San Francisco\",\n  \"state\": \"CA\",\n  \"description\": \"Regional logistics company\"\n}"
+            },
+            "url": "{{BASE_URL}}/companies/me",
+            "description": "Expected 200: updated company profile."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vendor",
+      "item": [
+        {
+          "name": "Get Vendor Profile",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/vendors/me", "description": "Expected 200: vendor profile for authenticated vendor user." }
+        },
+        {
+          "name": "Update Vendor Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"businessName\": \"Rapid Fleet Vendor\",\n  \"taxId\": \"TAX-VENDOR-001\",\n  \"address\": \"22 Depot Road\",\n  \"city\": \"Austin\",\n  \"state\": \"TX\",\n  \"description\": \"Fleet owner with regional trucks\"\n}"
+            },
+            "url": "{{BASE_URL}}/vendors/me",
+            "description": "Expected 200: updated vendor profile."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Driver",
+      "item": [
+        {
+          "name": "Get Driver Profile",
+          "request": { "method": "GET", "url": "{{BASE_URL}}/drivers/me", "description": "Expected 200: driver profile for authenticated driver user." }
+        },
+        {
+          "name": "Update Driver Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"licenseNumber\": \"DL-123456789\",\n  \"licenseType\": \"HMV\",\n  \"licenseExpiryDate\": \"2030-12-31T00:00:00.000Z\",\n  \"yearsOfExperience\": 7,\n  \"bio\": \"Experienced long-haul driver\",\n  \"city\": \"Dallas\",\n  \"state\": \"TX\",\n  \"address\": \"77 Driver Lane\"\n}"
+            },
+            "url": "{{BASE_URL}}/drivers/me",
+            "description": "Expected 200: updated driver profile."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Vehicle",
+      "item": [
+        {
+          "name": "Create Vehicle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationNumber\": \"TX-TRK-1001\",\n  \"type\": \"TRUCK\",\n  \"make\": \"Volvo\",\n  \"model\": \"FH\",\n  \"year\": 2022,\n  \"capacity\": 18.5,\n  \"capacityUnit\": \"tons\",\n  \"city\": \"Austin\",\n  \"state\": \"TX\",\n  \"description\": \"18.5 ton box truck\"\n}"
+            },
+            "url": "{{BASE_URL}}/vehicles",
+            "description": "Expected 201: created vehicle. Save returned id as vehicleId manually for image/document requests."
+          }
+        },
+        { "name": "List My Vehicles", "request": { "method": "GET", "url": "{{BASE_URL}}/vehicles", "description": "Expected 200: vehicles owned by authenticated vendor." } },
+        { "name": "Get Vehicle", "request": { "method": "GET", "url": "{{BASE_URL}}/vehicles/{{vehicleId}}", "description": "Expected 200: vehicle by id." } },
+        {
+          "name": "Update Vehicle",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"city\": \"Houston\",\n  \"state\": \"TX\",\n  \"description\": \"Available for regional freight\"\n}" },
+            "url": "{{BASE_URL}}/vehicles/{{vehicleId}}",
+            "description": "Expected 200: updated vehicle."
+          }
+        },
+        { "name": "Delete Vehicle", "request": { "method": "DELETE", "url": "{{BASE_URL}}/vehicles/{{vehicleId}}", "description": "Expected 200: soft-deleted vehicle response." } }
+      ]
+    },
+    {
+      "name": "Vehicle Images",
+      "item": [
+        {
+          "name": "Upload Vehicle Images",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "images", "type": "file", "src": [] },
+                { "key": "altText", "value": "Front view", "type": "text" },
+                { "key": "sortOrder", "value": "0", "type": "text" }
+              ]
+            },
+            "url": "{{BASE_URL}}/vehicles/{{vehicleId}}/images",
+            "description": "Expected 201: uploaded image records. Form field images accepts up to 10 files."
+          }
+        },
+        { "name": "List Vehicle Images", "request": { "method": "GET", "url": "{{BASE_URL}}/vehicles/{{vehicleId}}/images", "description": "Expected 200: image records for vehicle." } },
+        { "name": "Delete Vehicle Image", "request": { "method": "DELETE", "url": "{{BASE_URL}}/vehicle-images/{{imageId}}", "description": "Expected 200: deleted image record." } }
+      ]
+    },
+    {
+      "name": "Vehicle Documents",
+      "item": [
+        {
+          "name": "Upload Vehicle Document",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "document", "type": "file", "src": [] },
+                { "key": "documentType", "value": "VEHICLE_REGISTRATION", "type": "text" },
+                { "key": "expiryDate", "value": "2030-12-31T00:00:00.000Z", "type": "text" }
+              ]
+            },
+            "url": "{{BASE_URL}}/vehicles/{{vehicleId}}/documents",
+            "description": "Expected 201: uploaded vehicle document."
+          }
+        },
+        { "name": "List Vehicle Documents", "request": { "method": "GET", "url": "{{BASE_URL}}/vehicles/{{vehicleId}}/documents", "description": "Expected 200: documents for vehicle." } },
+        { "name": "Get Vehicle Document", "request": { "method": "GET", "url": "{{BASE_URL}}/vehicle-documents/{{documentId}}", "description": "Expected 200: vehicle document by id." } },
+        { "name": "Delete Vehicle Document", "request": { "method": "DELETE", "url": "{{BASE_URL}}/vehicle-documents/{{documentId}}", "description": "Expected 200: deleted vehicle document." } }
+      ]
+    },
+    {
+      "name": "Posts",
+      "item": [
+        { "name": "List Posts", "request": { "method": "GET", "url": "{{BASE_URL}}/posts?limit=20&offset=0&city=Austin&type=NEED_VEHICLE&status=ACTIVE", "description": "Expected 200: paginated public active posts." } },
+        {
+          "name": "Create Post",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"NEED_VEHICLE\",\n  \"title\": \"Need refrigerated truck\",\n  \"description\": \"Need a refrigerated truck for regional delivery\",\n  \"quantity\": 1,\n  \"city\": \"Austin\",\n  \"state\": \"TX\",\n  \"offeredAmount\": 1200,\n  \"startDate\": \"2026-08-01T09:00:00.000Z\",\n  \"expiryDate\": \"2026-08-15T23:59:59.000Z\"\n}"
+            },
+            "url": "{{BASE_URL}}/posts",
+            "description": "Expected 201: created post. Company auth required."
+          }
+        },
+        { "name": "Get My Company Posts", "request": { "method": "GET", "url": "{{BASE_URL}}/posts/company/my-posts?limit=20&offset=0", "description": "Expected 200: authenticated company's posts." } },
+        { "name": "Get Post", "request": { "method": "GET", "url": "{{BASE_URL}}/posts/{{postId}}", "description": "Expected 200: post by id." } },
+        {
+          "name": "Update Post",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\",\n  \"title\": \"Need refrigerated truck - updated\",\n  \"offeredAmount\": 1400\n}" },
+            "url": "{{BASE_URL}}/posts/{{postId}}",
+            "description": "Expected 200: updated post."
+          }
+        },
+        { "name": "Delete Post", "request": { "method": "DELETE", "url": "{{BASE_URL}}/posts/{{postId}}", "description": "Expected 200: soft-deleted post." } }
+      ]
+    },
+    {
+      "name": "Applications",
+      "item": [
+        {
+          "name": "Create Application",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"I can serve this route next week.\",\n  \"proposedBudget\": 1150,\n  \"vehicleId\": \"{{vehicleId}}\"\n}" },
+            "url": "{{BASE_URL}}/applications/posts/{{postId}}/applications",
+            "description": "Expected 201: created application. Role must match post type."
+          }
+        },
+        { "name": "List Post Applications", "request": { "method": "GET", "url": "{{BASE_URL}}/applications/posts/{{postId}}/applications?limit=20&offset=0", "description": "Expected 200: applications for a post owned by authenticated company." } },
+        { "name": "List My Applications", "request": { "method": "GET", "url": "{{BASE_URL}}/applications/my?limit=20&offset=0", "description": "Expected 200: authenticated user's applications." } },
+        {
+          "name": "Accept or Reject Application",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACCEPTED\"\n}" },
+            "url": "{{BASE_URL}}/applications/{{applicationId}}/status",
+            "description": "Expected 200: application status updated to ACCEPTED or REJECTED."
+          }
+        },
+        { "name": "Withdraw Application", "request": { "method": "PATCH", "url": "{{BASE_URL}}/applications/{{applicationId}}/withdraw", "description": "Expected 200: application status set to WITHDRAWN." } }
+      ]
+    },
+    {
+      "name": "Contracts",
+      "item": [
+        {
+          "name": "Create Contract",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"applicationId\": \"{{applicationId}}\",\n  \"terms\": \"Payment within 7 days of delivery.\",\n  \"agreedAmount\": 1250,\n  \"startDate\": \"2026-08-01T09:00:00.000Z\",\n  \"endDate\": \"2026-08-03T18:00:00.000Z\"\n}"
+            },
+            "url": "{{BASE_URL}}/contracts",
+            "description": "Expected 201: contract created from accepted application by post owner."
+          }
+        },
+        { "name": "List My Contracts", "request": { "method": "GET", "url": "{{BASE_URL}}/contracts/my", "description": "Expected 200: contracts involving authenticated user." } },
+        { "name": "Get Contract", "request": { "method": "GET", "url": "{{BASE_URL}}/contracts/{{contractId}}", "description": "Expected 200: contract by id." } },
+        {
+          "name": "Update Contract Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"ACTIVE\"\n}" },
+            "url": "{{BASE_URL}}/contracts/{{contractId}}/status",
+            "description": "Expected 200: contract status updated. Allowed values: PENDING, ACTIVE, COMPLETED, CANCELLED."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{BASE_URL}}/notifications?limit=20&offset=0&isRead=false&type=SYSTEM", "description": "Expected 200: paginated notifications for authenticated user." } },
+        { "name": "Unread Count", "request": { "method": "GET", "url": "{{BASE_URL}}/notifications/unread-count", "description": "Expected 200: unread notification count." } },
+        { "name": "Mark All As Read", "request": { "method": "PATCH", "url": "{{BASE_URL}}/notifications/read-all", "description": "Expected 200: batch update result." } },
+        { "name": "Mark Notification As Read", "request": { "method": "PATCH", "url": "{{BASE_URL}}/notifications/{{notificationId}}/read", "description": "Expected 200: updated notification." } },
+        { "name": "Delete Notification", "request": { "method": "DELETE", "url": "{{BASE_URL}}/notifications/{{notificationId}}", "description": "Expected 200: notification soft-deleted." } }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        { "name": "Company Dashboard", "request": { "method": "GET", "url": "{{BASE_URL}}/dashboard/company", "description": "Expected 200: company dashboard data." } },
+        { "name": "Vendor Dashboard", "request": { "method": "GET", "url": "{{BASE_URL}}/dashboard/vendor", "description": "Expected 200: vendor dashboard data." } },
+        { "name": "Driver Dashboard", "request": { "method": "GET", "url": "{{BASE_URL}}/dashboard/driver", "description": "Expected 200: driver dashboard data." } },
+        { "name": "Admin Dashboard", "request": { "method": "GET", "url": "{{BASE_URL}}/dashboard/admin", "description": "Expected 200: admin dashboard data." } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "Admin Dashboard", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/dashboard", "description": "Expected 200: admin aggregate counts. ADMIN auth required." } },
+        { "name": "List Users", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/users?limit=20&offset=0", "description": "Expected 200: paginated users." } },
+        { "name": "List Companies", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/companies", "description": "Expected 200: company profiles." } },
+        { "name": "List Vendors", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/vendors", "description": "Expected 200: vendor profiles." } },
+        { "name": "List Drivers", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/drivers", "description": "Expected 200: driver profiles." } },
+        {
+          "name": "Update User Status",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"SUSPENDED\"\n}" },
+            "url": "{{BASE_URL}}/admin/users/{{userId}}/status",
+            "description": "Expected 200: user status updated. Allowed values: ACTIVE, SUSPENDED."
+          }
+        },
+        { "name": "Verify Company", "request": { "method": "PATCH", "url": "{{BASE_URL}}/admin/companies/{{companyId}}/verify", "description": "Expected 200: company verificationStatus APPROVED." } },
+        { "name": "Verify Vendor", "request": { "method": "PATCH", "url": "{{BASE_URL}}/admin/vendors/{{vendorId}}/verify", "description": "Expected 200: vendor verificationStatus APPROVED." } },
+        { "name": "Verify Driver", "request": { "method": "PATCH", "url": "{{BASE_URL}}/admin/drivers/{{driverId}}/verify", "description": "Expected 200: driver verificationStatus APPROVED." } },
+        { "name": "Pending User Documents", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/documents/pending", "description": "Expected 200: pending user documents." } },
+        { "name": "Pending Vehicle Documents", "request": { "method": "GET", "url": "{{BASE_URL}}/admin/vehicle-documents/pending", "description": "Expected 200: pending vehicle documents." } },
+        { "name": "Approve User Document", "request": { "method": "PATCH", "url": "{{BASE_URL}}/admin/documents/{{documentId}}/approve", "description": "Expected 200: user document approved." } },
+        {
+          "name": "Reject User Document",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rejectionReason\": \"Document is unreadable\"\n}" },
+            "url": "{{BASE_URL}}/admin/documents/{{documentId}}/reject",
+            "description": "Expected 200: user document rejected with reason."
+          }
+        },
+        { "name": "Approve Vehicle Document", "request": { "method": "PATCH", "url": "{{BASE_URL}}/admin/vehicle-documents/{{documentId}}/approve", "description": "Expected 200: vehicle document approved." } },
+        {
+          "name": "Reject Vehicle Document",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"rejectionReason\": \"Expired or invalid document\"\n}" },
+            "url": "{{BASE_URL}}/admin/vehicle-documents/{{documentId}}/reject",
+            "description": "Expected 200: vehicle document rejected with reason."
+          }
+        }
+      ]
+    }
+  ]
+}
